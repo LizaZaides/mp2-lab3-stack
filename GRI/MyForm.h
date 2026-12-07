@@ -40,6 +40,9 @@ namespace CppWinForm1 {
 	private: System::Windows::Forms::Label^ label1;
 	private: System::Windows::Forms::Button^ button1;
 	private: System::Windows::Forms::Label^ label2;
+
+	private: System::Windows::Forms::TextBox^ textBoxX;
+	private: System::Windows::Forms::Label^ labelX;
 	private: System::Windows::Forms::Label^ label3;
 
 	protected:
@@ -61,6 +64,8 @@ namespace CppWinForm1 {
 			this->label1 = (gcnew System::Windows::Forms::Label());
 			this->button1 = (gcnew System::Windows::Forms::Button());
 			this->label2 = (gcnew System::Windows::Forms::Label());
+			this->textBoxX = (gcnew System::Windows::Forms::TextBox());
+			this->labelX = (gcnew System::Windows::Forms::Label());
 			this->label3 = (gcnew System::Windows::Forms::Label());
 			this->SuspendLayout();
 			// 
@@ -68,7 +73,7 @@ namespace CppWinForm1 {
 			// 
 			this->textBox1->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
 				static_cast<System::Byte>(204)));
-			this->textBox1->Location = System::Drawing::Point(14, 58);
+			this->textBox1->Location = System::Drawing::Point(11, 56);
 			this->textBox1->Margin = System::Windows::Forms::Padding(2);
 			this->textBox1->Name = L"textBox1";
 			this->textBox1->Size = System::Drawing::Size(208, 26);
@@ -93,7 +98,7 @@ namespace CppWinForm1 {
 			// 
 			this->button1->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
 				static_cast<System::Byte>(204)));
-			this->button1->Location = System::Drawing::Point(11, 100);
+			this->button1->Location = System::Drawing::Point(11, 130);
 			this->button1->Margin = System::Windows::Forms::Padding(2);
 			this->button1->Name = L"button1";
 			this->button1->Size = System::Drawing::Size(113, 47);
@@ -115,6 +120,26 @@ namespace CppWinForm1 {
 			this->label2->Text = L"Пример";
 			this->label2->Click += gcnew System::EventHandler(this, &MyForm::label2_Click);
 			// 
+			// textBoxX
+			// 
+			this->textBoxX->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 12));
+			this->textBoxX->Location = System::Drawing::Point(46, 91);
+			this->textBoxX->Margin = System::Windows::Forms::Padding(2);
+			this->textBoxX->Name = L"textBoxX";
+			this->textBoxX->Size = System::Drawing::Size(38, 26);
+			this->textBoxX->TabIndex = 5;
+			// 
+			// labelX
+			// 
+			this->labelX->AutoSize = true;
+			this->labelX->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 12));
+			this->labelX->Location = System::Drawing::Point(12, 94);
+			this->labelX->Name = L"labelX";
+			this->labelX->Size = System::Drawing::Size(29, 20);
+			this->labelX->TabIndex = 6;
+			this->labelX->Text = L"x =";
+			this->labelX->Click += gcnew System::EventHandler(this, &MyForm::labelX_Click);
+			// 
 			// label3
 			// 
 			this->label3->AutoSize = true;
@@ -130,7 +155,9 @@ namespace CppWinForm1 {
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-			this->ClientSize = System::Drawing::Size(334, 169);
+			this->ClientSize = System::Drawing::Size(334, 200);
+			this->Controls->Add(this->labelX);
+			this->Controls->Add(this->textBoxX);
 			this->Controls->Add(this->label3);
 			this->Controls->Add(this->label2);
 			this->Controls->Add(this->button1);
@@ -149,7 +176,22 @@ namespace CppWinForm1 {
 		private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
 			std::string infix = msclr::interop::marshal_as<std::string>(textBox1->Text);
 			Calculator calculator;
-			calculator.set_infix(infix); 
+			if (infix.find('x') != std::string::npos || infix.find('X') != std::string::npos) {
+				try {
+					std::string xStr = msclr::interop::marshal_as<std::string>(textBoxX->Text);
+					if (xStr.empty()) {
+						calculator.x_value = 0.0;
+					}
+					else {
+						calculator.x_value = std::stod(xStr);
+					}
+				}
+				catch (...) {
+					label1->Text = "Ошибка x";
+					return;
+				}
+			}
+			calculator.set_infix(infix);
 			try {
 				double res = calculator.Calc();
 				label1->Text = Convert::ToString(res);
@@ -164,6 +206,8 @@ private: System::Void MyForm_Load(System::Object^ sender, System::EventArgs^ e) 
 private: System::Void label1_Click_1(System::Object^ sender, System::EventArgs^ e) {
 }
 private: System::Void label3_Click(System::Object^ sender, System::EventArgs^ e) {
+}
+private: System::Void labelX_Click(System::Object^ sender, System::EventArgs^ e) {
 }
 };
 }

@@ -288,7 +288,7 @@ TEST(Calc_1, function_and_brackets_priority) {
 
 TEST(Calc_1, math_expression_with_functions) {
     Calculator calc;
-    calc.set_infix("cos(0) + 2^3 / sin(3.14159/2)");
+    calc.set_infix("cos(0) + 2^3 / sin(3.1415/2)");
     ASSERT_NEAR(calc.Calc(), 9.0, 0.001);
 }
 
