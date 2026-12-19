@@ -1,122 +1,116 @@
 #pragma once
 #include <iostream>
-
 template <typename T>
-class Stack {
-    static constexpr unsigned int maxValue = UINT_MAX;
-    int top_i, size;
-    T* pMem;
+struct Node {
+    T val;
+    Node<T>* pNext = nullptr;
+};
+template <typename T>
+class LStack {
+    Node<T>* pFirst;
 
-    void resize() {
-        int new_size = (size == 0) ? 1 : size * 2;
-        T* new_pMem = new T[new_size];
-        for (int i = 0; i <= top_i; i++) {
-            new_pMem[i] = pMem[i];
-        }
-        delete[] pMem;
-        pMem = new_pMem;
-        size = new_size;
-    }
 public:
-    Stack(int _size = 1) : top_i(-1), size(_size) {
-        if (_size <= 0 || _size > UINT_MAX) throw "некорректный размер";
-        pMem = new T[size];
-    }
-    ~Stack() {
-        size = 0;
-        top_i = -1;
-        delete[] pMem;
+    LStack() : pFirst(nullptr) {}
+    LStack(int) : pFirst(nullptr) {}
+    ~LStack() {
+        this->clear();
     }
 
-    Stack(const Stack& st) noexcept {
-        size = st.size;
-        top_i = st.top_i;
-        pMem = new T[size];
-        for (int i = 0; i <= top_i; i++) {
-            pMem[i] = st.pMem[i];
+    LStack(const LStack<T>& ls) {
+        if (ls.pFirst == nullptr) {
+            pFirst = nullptr;
         }
-    }
-
-    Stack(Stack&& st) noexcept{
-        size = st.size;
-        top_i = st.top_i;
-        pMem = st.pMem;
-        st.pMem = nullptr;
-        st.size = 0;
-        st.top_i = -1;
-    }
-
-
-    Stack<T>& operator=(const Stack<T>& st) {
-        if (this != &st) { 
-            T* newMem = new T[st.size];
-            for (int i = 0; i <= st.top_i; i++) newMem[i] = st.pMem[i];
-            delete[] pMem;
-            pMem = newMem;
-            size = st.size;
-            top_i = st.top_i;
-        }
-        return *this;
-    }
-
-    Stack& operator=(Stack&& st) noexcept {
-        if (this != &st) {
-            delete[] pMem;
-            pMem = st.pMem;
-            size = st.size;
-            top_i = st.top_i;
-            st.pMem = nullptr;
-            st.size = 0;
-            st.top_i = -1;
-        }
-        return *this;
-    }
-
-    bool operator==(const Stack <T>& st) const {
-        if (size != st.size) return false;
-        if (top_i != st.top_i) return false;
-        for (int i = 0; i <= top_i; i++) {
-            if (pMem[i] != st.pMem[i]) return false;
-        }
-        return true;
-    }
-
-    bool operator!=(const Stack& st) const noexcept {
-        return !(*this == st);
-    }
-
-    bool IsFull() const {
-        return top_i == size - 1;
-    }
-    bool IsEmpty() const {
-        return top_i == -1;
-    }
-
-    void Clear() noexcept {
-        top_i = -1;
-    }
-
-
-    void push(const T& el) {
-        if (IsFull()) {
-            resize();
-        }
-        pMem[++top_i] = el; 
-    }
-
-    T pop() {
-        if (IsEmpty()) { throw "Стек пуст"; }
         else {
-            top_i--;
-            return pMem[top_i + 1];
+            pFirst = new Node<T>;
+            pFirst->val = ls.pFirst->val;
+            pFirst->pNext = nullptr;
+            Node<T>* prev = pFirst;
+            Node<T>* pcur = ls.pFirst->pNext;
+            Node<T>* pNew;
+            while (pcur != nullptr) {
+                pNew = new Node<T>;
+                pNew->val = pcur->val;
+                pNew->pNext = nullptr;
+                prev->pNext = pNew;
+                pcur = pcur->pNext;
+                prev = prev->pNext;
+            }
         }
+    }
+
+    LStack& operator=(const LStack<T>& ls) {
+        if (this == &ls) {
+            return *this;
+        }
+        this->clear();
+        if (ls.pFirst == nullptr) {
+            this->pFirst = nullptr;
+            return *this;
+        }
+        LStack<T> ls_res;
+        ls_res.pFirst = new Node<T>;
+        ls_res.pFirst->val = ls.pFirst->val;
+        ls_res.pFirst->pNext = nullptr;
+        Node<T>* prev = ls_res.pFirst;
+        Node<T>* pcur = ls.pFirst->pNext;
+        Node<T>* pNew;
+        while (pcur != nullptr) {
+            pNew = new Node<T>;
+            pNew->val = pcur->val;
+            pNew->pNext = nullptr;
+            prev->pNext = pNew;
+            pcur = pcur->pNext;
+            prev = prev->pNext;
+        }
+
+        pFirst = ls_res.pFirst;
+        ls_res.pFirst = nullptr;
+        return *this;
+    }
+
+
+    void clear()  {
+        Node<T>* tmp = pFirst;
+        Node<T>* del = nullptr;
+        while (tmp != nullptr) {
+            del = tmp;
+            tmp = tmp->pNext;
+            delete del;
+        }
+        pFirst = nullptr;
+    }
+
+    bool IsEmpty() const noexcept {
+        return !(bool)pFirst;
+    }
+
+    bool IsFull()  {
+        Node<T>* p = new Node<T>;
+        if (p != nullptr) {
+            delete p;
+            return false;
+        }
+        else { return true; }
+    }
+
+    void push(const T& elem) {
+        Node<T>* pNew = new Node<T>;
+        pNew->val = elem;
+        pNew->pNext = pFirst;
+        pFirst = pNew;
     }
 
     T top() const {
-        if (IsEmpty()) throw "Стек пуст";
-        return pMem[top_i];
+        if (pFirst == nullptr) throw "error";
+        return pFirst->val;
     }
-    void clear() noexcept {
-        top_i = -1;
+
+    T pop() {
+        if (pFirst == nullptr) throw "error";
+        Node<T>* tmp = pFirst;
+        T res = pFirst->val;
+        pFirst = pFirst->pNext;
+        delete tmp;
+        return res;
     }
 };

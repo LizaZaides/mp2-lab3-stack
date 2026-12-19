@@ -13,8 +13,8 @@ class Calculator
 {
     string infix;
     Container<Token> inf_cont;
-    Stack<Token> st_oper;
-    Stack<double> st_num;
+    LStack<Token> st_oper;
+    LStack<double> st_num;
     int Priority(const Token& t) const {
         if (t.t_type == Function) return 4;
         if (t.t_type != Operat) return 0;
