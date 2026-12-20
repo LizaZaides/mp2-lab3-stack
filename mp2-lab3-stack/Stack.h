@@ -16,16 +16,16 @@ public:
         this->clear();
     }
 
-    LStack(const LStack<T>& ls) {
-        if (ls.pFirst == nullptr) {
+    LStack(const LStack<T>& a) {
+        if (a.pFirst == nullptr) {
             pFirst = nullptr;
         }
         else {
             pFirst = new Node<T>;
-            pFirst->val = ls.pFirst->val;
+            pFirst->val = a.pFirst->val;
             pFirst->pNext = nullptr;
             Node<T>* prev = pFirst;
-            Node<T>* pcur = ls.pFirst->pNext;
+            Node<T>* pcur = a.pFirst->pNext;
             Node<T>* pNew;
             while (pcur != nullptr) {
                 pNew = new Node<T>;
@@ -38,21 +38,21 @@ public:
         }
     }
 
-    LStack& operator=(const LStack<T>& ls) {
-        if (this == &ls) {
+    LStack& operator=(const LStack<T>& a) {
+        if (this == &a) {
             return *this;
         }
         this->clear();
-        if (ls.pFirst == nullptr) {
+        if (a.pFirst == nullptr) {
             this->pFirst = nullptr;
             return *this;
         }
-        LStack<T> ls_res;
-        ls_res.pFirst = new Node<T>;
-        ls_res.pFirst->val = ls.pFirst->val;
-        ls_res.pFirst->pNext = nullptr;
-        Node<T>* prev = ls_res.pFirst;
-        Node<T>* pcur = ls.pFirst->pNext;
+        LStack<T> a_res;
+        a_res.pFirst = new Node<T>;
+        a_res.pFirst->val = a.pFirst->val;
+        a_res.pFirst->pNext = nullptr;
+        Node<T>* prev = a_res.pFirst;
+        Node<T>* pcur = a.pFirst->pNext;
         Node<T>* pNew;
         while (pcur != nullptr) {
             pNew = new Node<T>;
@@ -63,8 +63,8 @@ public:
             prev = prev->pNext;
         }
 
-        pFirst = ls_res.pFirst;
-        ls_res.pFirst = nullptr;
+        pFirst = a_res.pFirst;
+        a_res.pFirst = nullptr;
         return *this;
     }
 
